@@ -677,13 +677,43 @@
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-inner);
       padding: 16px 22px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
     }
 
     .bullet-list {
+      flex: 1;
+      min-width: 0;
       list-style: none;
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }
+
+    .end-trigger-btn {
+      flex-shrink: 0;
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+    }
+
+    .end-trigger-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .end-trigger-btn[hidden] {
+      display: none;
     }
 
     .bullet-item {
@@ -783,6 +813,104 @@
     .lightbox-close:hover {
       border-color: var(--accent);
       color: var(--accent);
+    }
+
+    /* Intro & Ending Presentation Popups (50% viewport size, dimmed/blurred backdrop, no animation) */
+    .presentation-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(6, 9, 17, 0.56);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .presentation-modal.open {
+      display: flex;
+    }
+
+    .presentation-modal-card {
+      position: relative;
+      width: clamp(320px, 50vw, 760px);
+      height: clamp(260px, 50vh, 480px);
+      background: linear-gradient(160deg, #131c31 0%, #0d1424 100%);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 20px;
+      box-shadow:
+        0 28px 72px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(56, 189, 248, 0.12) inset;
+      padding: 44px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 18px;
+    }
+
+    .modal-close-btn {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-medium);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .modal-close-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .modal-close-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke-width: 2.2;
+    }
+
+    .modal-eyebrow {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      padding: 5px 15px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .modal-title {
+      font-size: clamp(28px, 3.2vw, 44px);
+      font-weight: 750;
+      color: var(--text-primary);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .modal-divider {
+      width: 48px;
+      height: 2px;
+      background: rgba(56, 189, 248, 0.55);
+      border-radius: 999px;
+    }
+
+    .modal-sub {
+      font-size: 19px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
     }
 
     /* Responsive fallback for smaller screens */
@@ -905,9 +1033,41 @@
 
           <section class="desc-panel" aria-label="핵심 설명">
             <ul class="bullet-list" id="bulletList"></ul>
+            <button class="end-trigger-btn" id="endTriggerBtn" type="button" hidden>-end-</button>
           </section>
         </main>
       </div>
+    </div>
+  </div>
+
+  <!-- Intro Popup (Opens automatically on page load) -->
+  <div class="presentation-modal open" id="introModal" role="dialog" aria-modal="true" aria-label="발표 시작 안내">
+    <div class="presentation-modal-card">
+      <button class="modal-close-btn" id="introCloseBtn" type="button" title="닫기 (ESC)" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+        </svg>
+      </button>
+      <div class="modal-eyebrow">Ax과정</div>
+      <h2 class="modal-title">K-scalp 브리핑</h2>
+      <div class="modal-divider" aria-hidden="true"></div>
+      <p class="modal-sub">발표자 배선진</p>
+    </div>
+  </div>
+
+  <!-- Ending / QnA Popup (Opened via -end- button on Slide 6) -->
+  <div class="presentation-modal" id="endModal" role="dialog" aria-modal="true" aria-label="발표 마무리">
+    <div class="presentation-modal-card">
+      <button class="modal-close-btn" id="endCloseBtn" type="button" title="닫기 (ESC)" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+        </svg>
+      </button>
+      <h2 class="modal-title">QnA</h2>
+      <div class="modal-divider" aria-hidden="true"></div>
+      <p class="modal-sub">감사합니다.</p>
     </div>
   </div>
 
@@ -1033,6 +1193,12 @@
     const lightboxImgEl = document.getElementById('lightboxImg');
     const lightboxCaptionEl = document.getElementById('lightboxCaption');
     const lightboxCloseEl = document.getElementById('lightboxClose');
+
+    const introModalEl = document.getElementById('introModal');
+    const introCloseBtnEl = document.getElementById('introCloseBtn');
+    const endModalEl = document.getElementById('endModal');
+    const endCloseBtnEl = document.getElementById('endCloseBtn');
+    const endTriggerBtnEl = document.getElementById('endTriggerBtn');
 
     function pad2(n) {
       return String(n).padStart(2, '0');
@@ -1236,6 +1402,9 @@
         li.innerHTML = `<span class="bullet-ring" aria-hidden="true"></span><span>${html}</span>`;
         bulletListEl.appendChild(li);
       });
+
+      // Show -end- button beside descriptions only on the last slide (6번)
+      endTriggerBtnEl.hidden = activeIndex !== SLIDES.length - 1;
     }
 
     function selectSlide(nextIndex) {
@@ -1280,8 +1449,37 @@
       if (e.target === lightboxEl) closeLightbox();
     });
 
+    // Intro & Ending Popup Handlers
+    introCloseBtnEl.addEventListener('click', () => {
+      introModalEl.classList.remove('open');
+    });
+
+    endTriggerBtnEl.addEventListener('click', () => {
+      endModalEl.classList.add('open');
+    });
+
+    endCloseBtnEl.addEventListener('click', () => {
+      endModalEl.classList.remove('open');
+    });
+
     // Keyboard Navigation for Presenting
     document.addEventListener('keydown', (e) => {
+      if (introModalEl.classList.contains('open')) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          introModalEl.classList.remove('open');
+        }
+        return;
+      }
+
+      if (endModalEl.classList.contains('open')) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          endModalEl.classList.remove('open');
+        }
+        return;
+      }
+
       if (lightboxEl.classList.contains('open')) {
         if (e.key === 'Escape') {
           e.preventDefault();
