@@ -9,6 +9,7 @@
     rel="stylesheet"
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
   />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
     :root {
       --bg-canvas: #060911;
@@ -934,6 +935,329 @@
       letter-spacing: 0.01em;
     }
 
+    /* Intro Modal QR Remote Section */
+    .intro-modal-card {
+      height: auto;
+      min-height: clamp(380px, 52vh, 510px);
+      padding: 36px 42px 28px;
+      gap: 14px;
+    }
+
+    .modal-qr-row {
+      margin-top: 10px;
+      padding: 12px 16px;
+      width: 100%;
+      max-width: 420px;
+      background: rgba(8, 13, 24, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      text-align: left;
+    }
+
+    .modal-qr-box {
+      width: 102px;
+      height: 102px;
+      flex-shrink: 0;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .modal-qr-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .modal-qr-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .modal-qr-title {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .modal-qr-desc {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      word-break: keep-all;
+    }
+
+    .remote-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .remote-status-dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: #64748b;
+      flex-shrink: 0;
+    }
+
+    .remote-status-pill.connected {
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .remote-status-pill.connected .remote-status-dot {
+      background: #22c55e;
+    }
+
+    /* Mobile Remote Controller View (?remote=ROOM) */
+    body.remote-mode {
+      overflow-y: auto;
+      touch-action: manipulation;
+    }
+
+    body.remote-mode .viewport,
+    body.remote-mode .presentation-modal,
+    body.remote-mode .lightbox {
+      display: none !important;
+    }
+
+    .remote-view {
+      display: none;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 18px 16px 28px;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    body.remote-mode .remote-view {
+      display: flex;
+    }
+
+    .remote-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--bg-topbar);
+      border: 1px solid var(--border-medium);
+      border-radius: 14px;
+    }
+
+    .remote-header-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    .remote-now-card {
+      padding: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-medium);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .remote-now-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .remote-now-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+
+    .remote-state-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .remote-state-tag[hidden] {
+      display: none;
+    }
+
+    .remote-nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .remote-nav-btn {
+      height: 68px;
+      border-radius: 14px;
+      border: 1px solid var(--border-medium);
+      background: var(--bg-tab);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .remote-nav-btn.primary {
+      background: rgba(14, 165, 233, 0.2);
+      border-color: var(--border-active);
+      color: #e0f2fe;
+    }
+
+    .remote-nav-btn:active {
+      background: rgba(56, 189, 248, 0.32);
+    }
+
+    .remote-section-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-dim);
+      padding-left: 2px;
+    }
+
+    .remote-slide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .remote-slide-btn {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-tab);
+      color: var(--text-secondary);
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .remote-slide-btn.active {
+      background: rgba(14, 165, 233, 0.18);
+      border-color: var(--border-active);
+      color: var(--text-primary);
+    }
+
+    .remote-slide-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+    }
+
+    .remote-slide-btn.active .remote-slide-num {
+      background: var(--accent);
+      color: #04121f;
+    }
+
+    .remote-slide-name {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.25;
+      word-break: keep-all;
+    }
+
+    .remote-multi-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .remote-multi-panel[hidden] {
+      display: none;
+    }
+
+    .remote-multi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .remote-chip-btn {
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-tab);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .remote-chip-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #04121f;
+    }
+
+    .remote-action-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .remote-action-btn {
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--border-medium);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .remote-action-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--text-primary);
+    }
+
     /* Responsive fallback for smaller screens */
     @media (max-width: 960px) {
       html,
@@ -1070,7 +1394,7 @@
 
   <!-- Intro Popup (Opens automatically on page load) -->
   <div class="presentation-modal open" id="introModal" role="dialog" aria-modal="true" aria-label="발표 시작 안내">
-    <div class="presentation-modal-card">
+    <div class="presentation-modal-card intro-modal-card">
       <button class="modal-close-btn" id="introCloseBtn" type="button" title="닫기 (ESC)" aria-label="닫기">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1081,6 +1405,18 @@
       <h2 class="modal-title">K-scalp 브리핑</h2>
       <div class="modal-divider" aria-hidden="true"></div>
       <p class="modal-sub">발표자 배선진</p>
+
+      <div class="modal-qr-row">
+        <div class="modal-qr-box" id="remoteQrBox" aria-label="모바일 리모컨 QR 코드"></div>
+        <div class="modal-qr-info">
+          <div class="modal-qr-title">모바일 리모컨 연결</div>
+          <div class="modal-qr-desc">스마트폰 카메라로 QR을 스캔하면 발표 화면을 원격 제어할 수 있습니다.</div>
+          <div class="remote-status-pill" id="pcRemoteStatus">
+            <span class="remote-status-dot" aria-hidden="true"></span>
+            <span id="pcRemoteStatusText">리모컨 연결 대기</span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1109,6 +1445,45 @@
       </div>
     </div>
   </div>
+
+  <!-- Mobile Remote Controller View (Activated via ?remote=ROOM_ID) -->
+  <main class="remote-view" id="remoteView" aria-label="모바일 발표 리모컨">
+    <header class="remote-header">
+      <span class="remote-header-title">K-scalp 발표 리모컨</span>
+      <span class="remote-status-pill" id="phoneConnStatus">
+        <span class="remote-status-dot" aria-hidden="true"></span>
+        <span id="phoneConnStatusText">PC 연결 중</span>
+      </span>
+    </header>
+
+    <section class="remote-now-card">
+      <div class="remote-now-top">
+        <span class="slide-counter" id="remoteSlideCounter">01 / 06</span>
+        <span class="remote-state-tag" id="remoteStateTag" hidden></span>
+      </div>
+      <div class="remote-now-title" id="remoteSlideTitle">온프레미스 인프라 (NAS + 로컬 LLM)</div>
+    </section>
+
+    <section class="remote-nav-row" aria-label="이전 및 다음 슬라이드">
+      <button class="remote-nav-btn" id="remotePrevBtn" type="button">이전</button>
+      <button class="remote-nav-btn primary" id="remoteNextBtn" type="button">다음</button>
+    </section>
+
+    <section class="remote-multi-panel" id="remoteMultiPanel" hidden>
+      <div class="remote-section-label">6번 스크린샷 전환</div>
+      <div class="remote-multi-row" id="remoteMultiRow"></div>
+    </section>
+
+    <div class="remote-section-label">슬라이드 바로 이동</div>
+    <section class="remote-slide-grid" id="remoteSlideGrid"></section>
+
+    <div class="remote-section-label">팝업 및 화면 제어</div>
+    <section class="remote-action-row">
+      <button class="remote-action-btn" id="remoteIntroBtn" type="button">시작 팝업</button>
+      <button class="remote-action-btn" id="remoteZoomBtn" type="button">이미지 확대</button>
+      <button class="remote-action-btn" id="remoteEndBtn" type="button">QnA (-end-)</button>
+    </section>
+  </main>
 
   <script>
     /**
@@ -1380,6 +1755,7 @@
         multiImageView = 'all';
         renderHeaderControls(slide);
         renderScreenshots(slide);
+        broadcastPcState();
       });
       switcher.appendChild(allBtn);
 
@@ -1392,6 +1768,7 @@
           multiImageView = idx;
           renderHeaderControls(slide);
           renderScreenshots(slide);
+          broadcastPcState();
         });
         switcher.appendChild(btn);
       });
@@ -1441,17 +1818,58 @@
       activeIndex = bounded;
       multiImageView = 'all';
       renderActiveSlide();
+      broadcastPcState();
     }
 
     function openLightbox(src, caption) {
       lightboxImgEl.src = src;
       lightboxCaptionEl.textContent = caption;
       lightboxEl.classList.add('open');
+      broadcastPcState();
     }
 
     function closeLightbox() {
       lightboxEl.classList.remove('open');
       lightboxImgEl.src = '';
+      broadcastPcState();
+    }
+
+    function setIntroOpen(open) {
+      introModalEl.classList.toggle('open', open);
+      if (open) {
+        endModalEl.classList.remove('open');
+        if (lightboxEl.classList.contains('open')) {
+          lightboxEl.classList.remove('open');
+          lightboxImgEl.src = '';
+        }
+      }
+      broadcastPcState();
+    }
+
+    function setEndOpen(open) {
+      endModalEl.classList.toggle('open', open);
+      if (open) {
+        introModalEl.classList.remove('open');
+        if (lightboxEl.classList.contains('open')) {
+          lightboxEl.classList.remove('open');
+          lightboxImgEl.src = '';
+        }
+      }
+      broadcastPcState();
+    }
+
+    function toggleCurrentScreenshotZoom() {
+      if (lightboxEl.classList.contains('open')) {
+        closeLightbox();
+        return;
+      }
+      const imgs = screenshotGridEl.querySelectorAll('.screenshot-slot.has-image img');
+      if (!imgs.length) return;
+      const targetImg = imgs[0];
+      const slide = SLIDES[activeIndex];
+      const idx = slide.images.length > 1 && typeof multiImageView === 'number' ? multiImageView : 0;
+      const item = slide.images[idx] || slide.images[0];
+      openLightbox(targetImg.src, `${item.file}${item.caption ? ' · ' + item.caption : ''}`);
     }
 
     function toggleFullscreen() {
@@ -1462,88 +1880,467 @@
       }
     }
 
-    // Topbar Window Controls
-    document.getElementById('btnExitFs').addEventListener('click', () => {
-      if (document.fullscreenElement) {
-        document.exitFullscreen?.().catch(() => {});
+    // =====================================================================
+    // Mobile Remote Sync (HTTPS SSE + POST via ntfy.sh)
+    // =====================================================================
+    const RELAY_BASE = 'https://ntfy.sh';
+    const PUBLIC_REMOTE_BASE = 'https://code69b-lab.github.io/k-scalp-presentation/';
+    const seenRemoteIds = new Set();
+    let pcRoomId = '';
+    let remoteConnected = false;
+
+    function randomToken(len) {
+      const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+      const bytes = new Uint8Array(len);
+      if (window.crypto && crypto.getRandomValues) {
+        crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < len; i++) bytes[i] = Math.floor(Math.random() * 256);
       }
-    });
-    document.getElementById('btnFullscreen').addEventListener('click', toggleFullscreen);
-    document.getElementById('btnReset').addEventListener('click', () => selectSlide(0));
+      let out = '';
+      for (let i = 0; i < len; i++) out += chars[bytes[i] % chars.length];
+      return out;
+    }
 
-    // Lightbox Close Handlers
-    lightboxCloseEl.addEventListener('click', closeLightbox);
-    lightboxEl.addEventListener('click', (e) => {
-      if (e.target === lightboxEl) closeLightbox();
-    });
+    function makeMsgId() {
+      return `${Date.now().toString(36)}_${randomToken(5)}`;
+    }
 
-    // Intro & Ending Popup Handlers
-    introCloseBtnEl.addEventListener('click', () => {
-      introModalEl.classList.remove('open');
-    });
+    function sendRelayMessage(room, payload) {
+      if (!room) return;
+      fetch(`${RELAY_BASE}/${encodeURIComponent(room)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    }
 
-    endTriggerBtnEl.addEventListener('click', () => {
-      endModalEl.classList.add('open');
-    });
+    function broadcastPcState(force = false) {
+      if (!pcRoomId || (!remoteConnected && !force)) return;
+      sendRelayMessage(pcRoomId, {
+        from: 'pc',
+        id: makeMsgId(),
+        type: 'state',
+        slide: activeIndex,
+        multiView: multiImageView,
+        introOpen: introModalEl.classList.contains('open'),
+        endOpen: endModalEl.classList.contains('open'),
+        lightboxOpen: lightboxEl.classList.contains('open')
+      });
+    }
 
-    endCloseBtnEl.addEventListener('click', () => {
-      endModalEl.classList.remove('open');
-    });
+    function setPcRemoteConnected() {
+      if (remoteConnected) return;
+      remoteConnected = true;
+      const pill = document.getElementById('pcRemoteStatus');
+      const text = document.getElementById('pcRemoteStatusText');
+      if (pill) pill.classList.add('connected');
+      if (text) text.textContent = '리모컨 연결됨';
+    }
 
-    // Keyboard Navigation for Presenting
-    document.addEventListener('keydown', (e) => {
-      if (introModalEl.classList.contains('open')) {
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          introModalEl.classList.remove('open');
+    function handlePhoneCommand(cmd) {
+      setPcRemoteConnected();
+      switch (cmd.action) {
+        case 'hello':
+          broadcastPcState(true);
+          break;
+        case 'next':
+          if (introModalEl.classList.contains('open')) {
+            setIntroOpen(false);
+          } else {
+            if (lightboxEl.classList.contains('open')) {
+              lightboxEl.classList.remove('open');
+              lightboxImgEl.src = '';
+            }
+            if (endModalEl.classList.contains('open')) {
+              endModalEl.classList.remove('open');
+            }
+            selectSlide(activeIndex + 1);
+          }
+          break;
+        case 'prev':
+          if (endModalEl.classList.contains('open')) {
+            setEndOpen(false);
+          } else {
+            if (lightboxEl.classList.contains('open')) {
+              lightboxEl.classList.remove('open');
+              lightboxImgEl.src = '';
+            }
+            if (introModalEl.classList.contains('open')) {
+              introModalEl.classList.remove('open');
+            }
+            selectSlide(activeIndex - 1);
+          }
+          break;
+        case 'slide':
+          if (typeof cmd.index === 'number' && cmd.index >= 0 && cmd.index < SLIDES.length) {
+            introModalEl.classList.remove('open');
+            endModalEl.classList.remove('open');
+            if (lightboxEl.classList.contains('open')) {
+              lightboxEl.classList.remove('open');
+              lightboxImgEl.src = '';
+            }
+            activeIndex = cmd.index;
+            multiImageView = 'all';
+            renderActiveSlide();
+            broadcastPcState(true);
+          }
+          break;
+        case 'multiView': {
+          const slide = SLIDES[activeIndex];
+          if (slide && slide.images.length > 1) {
+            multiImageView = cmd.view === 'all' ? 'all' : Number(cmd.view);
+            renderHeaderControls(slide);
+            renderScreenshots(slide);
+            broadcastPcState(true);
+          }
+          break;
         }
-        return;
+        case 'toggleIntro':
+          setIntroOpen(!introModalEl.classList.contains('open'));
+          break;
+        case 'toggleEnd':
+          setEndOpen(!endModalEl.classList.contains('open'));
+          break;
+        case 'toggleLightbox':
+          toggleCurrentScreenshotZoom();
+          break;
+      }
+    }
+
+    function initPcRemote() {
+      try {
+        pcRoomId = sessionStorage.getItem('kscalp_remote_room') || '';
+        if (!pcRoomId) {
+          pcRoomId = `kscalp_rmt_${randomToken(10)}`;
+          sessionStorage.setItem('kscalp_remote_room', pcRoomId);
+        }
+      } catch {
+        pcRoomId = `kscalp_rmt_${randomToken(10)}`;
       }
 
-      if (endModalEl.classList.contains('open')) {
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          endModalEl.classList.remove('open');
-        }
-        return;
+      const isPublicHttp =
+        window.location.protocol === 'https:' ||
+        (window.location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname));
+      const baseUrl = isPublicHttp ? `${window.location.origin}${window.location.pathname}` : PUBLIC_REMOTE_BASE;
+      const remoteUrl = `${baseUrl}?remote=${encodeURIComponent(pcRoomId)}`;
+
+      const qrBox = document.getElementById('remoteQrBox');
+      if (qrBox && typeof window.qrcode === 'function') {
+        const qr = window.qrcode(0, 'M');
+        qr.addData(remoteUrl);
+        qr.make();
+        qrBox.innerHTML = qr.createSvgTag({ scalable: true, margin: 1 });
+        qrBox.title = remoteUrl;
+      } else if (qrBox) {
+        qrBox.textContent = 'QR 로드 실패';
       }
 
-      if (lightboxEl.classList.contains('open')) {
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          closeLightbox();
-        }
-        return;
+      try {
+        const es = new EventSource(`${RELAY_BASE}/${encodeURIComponent(pcRoomId)}/sse`);
+        es.onmessage = (event) => {
+          try {
+            const wrapper = JSON.parse(event.data);
+            if (wrapper.event !== 'message' || !wrapper.message) return;
+            const data = JSON.parse(wrapper.message);
+            if (!data || data.from !== 'phone') return;
+            if (data.id && seenRemoteIds.has(data.id)) return;
+            if (data.id) seenRemoteIds.add(data.id);
+            handlePhoneCommand(data);
+          } catch {
+            // Ignore malformed relay messages
+          }
+        };
+      } catch {
+        // SSE unsupported
+      }
+    }
+
+    function initPhoneRemote(roomId) {
+      document.body.classList.add('remote-mode');
+      document.title = 'K-scalp 발표 리모컨';
+
+      const connPillEl = document.getElementById('phoneConnStatus');
+      const connTextEl = document.getElementById('phoneConnStatusText');
+      const counterEl = document.getElementById('remoteSlideCounter');
+      const titleEl = document.getElementById('remoteSlideTitle');
+      const stateTagEl = document.getElementById('remoteStateTag');
+      const slideGridEl = document.getElementById('remoteSlideGrid');
+      const multiPanelEl = document.getElementById('remoteMultiPanel');
+      const multiRowEl = document.getElementById('remoteMultiRow');
+      const introBtnEl = document.getElementById('remoteIntroBtn');
+      const zoomBtnEl = document.getElementById('remoteZoomBtn');
+      const endBtnEl = document.getElementById('remoteEndBtn');
+
+      const phoneState = {
+        connected: false,
+        slide: 0,
+        multiView: 'all',
+        introOpen: true,
+        endOpen: false,
+        lightboxOpen: false
+      };
+
+      function sendCmd(action, extra = {}) {
+        sendRelayMessage(roomId, {
+          from: 'phone',
+          id: makeMsgId(),
+          action,
+          ...extra
+        });
       }
 
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-        e.preventDefault();
-        selectSlide(activeIndex + 1);
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        selectSlide(activeIndex - 1);
-      } else if (e.key === 'Home') {
-        e.preventDefault();
-        selectSlide(0);
-      } else if (e.key === 'End') {
-        e.preventDefault();
-        selectSlide(SLIDES.length - 1);
-      } else if (e.key === 'f' || e.key === 'F') {
-        if (!e.ctrlKey && !e.metaKey && !e.altKey) {
-          e.preventDefault();
-          toggleFullscreen();
+      function renderPhoneUi() {
+        const slide = SLIDES[phoneState.slide] || SLIDES[0];
+        counterEl.textContent = `${pad2(phoneState.slide + 1)} / ${pad2(SLIDES.length)}`;
+        titleEl.textContent = slide.title;
+
+        if (phoneState.introOpen) {
+          stateTagEl.textContent = '시작 팝업 열림';
+          stateTagEl.hidden = false;
+        } else if (phoneState.endOpen) {
+          stateTagEl.textContent = 'QnA 팝업 열림';
+          stateTagEl.hidden = false;
+        } else if (phoneState.lightboxOpen) {
+          stateTagEl.textContent = '확대 보기 중';
+          stateTagEl.hidden = false;
+        } else {
+          stateTagEl.hidden = true;
         }
-      } else if (e.key >= '1' && e.key <= String(SLIDES.length)) {
-        if (!e.ctrlKey && !e.metaKey && !e.altKey) {
-          e.preventDefault();
-          selectSlide(Number(e.key) - 1);
+
+        introBtnEl.classList.toggle('active', phoneState.introOpen);
+        zoomBtnEl.classList.toggle('active', phoneState.lightboxOpen);
+        endBtnEl.classList.toggle('active', phoneState.endOpen);
+
+        slideGridEl.querySelectorAll('.remote-slide-btn').forEach((btn, idx) => {
+          btn.classList.toggle('active', idx === phoneState.slide);
+        });
+
+        if (slide.images.length > 1) {
+          multiPanelEl.hidden = false;
+          multiRowEl.innerHTML = '';
+
+          const allBtn = document.createElement('button');
+          allBtn.type = 'button';
+          allBtn.className = `remote-chip-btn${phoneState.multiView === 'all' ? ' active' : ''}`;
+          allBtn.textContent = `전체 (${slide.images.length})`;
+          allBtn.addEventListener('click', () => {
+            phoneState.multiView = 'all';
+            renderPhoneUi();
+            sendCmd('multiView', { view: 'all' });
+          });
+          multiRowEl.appendChild(allBtn);
+
+          slide.images.forEach((imgItem, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `remote-chip-btn${phoneState.multiView === idx ? ' active' : ''}`;
+            btn.textContent = imgItem.file;
+            btn.addEventListener('click', () => {
+              phoneState.multiView = idx;
+              renderPhoneUi();
+              sendCmd('multiView', { view: idx });
+            });
+            multiRowEl.appendChild(btn);
+          });
+        } else {
+          multiPanelEl.hidden = true;
         }
       }
-    });
 
-    // Initial Render
-    buildTabs();
-    renderActiveSlide();
+      // Build slide jump buttons
+      slideGridEl.innerHTML = '';
+      SLIDES.forEach((slide, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'remote-slide-btn';
+        btn.innerHTML = `
+          <span class="remote-slide-num">${pad2(slide.id)}</span>
+          <span class="remote-slide-name">${slide.shortTitle}</span>
+        `;
+        btn.addEventListener('click', () => {
+          phoneState.slide = idx;
+          phoneState.multiView = 'all';
+          phoneState.introOpen = false;
+          phoneState.endOpen = false;
+          phoneState.lightboxOpen = false;
+          renderPhoneUi();
+          sendCmd('slide', { index: idx });
+        });
+        slideGridEl.appendChild(btn);
+      });
+
+      document.getElementById('remotePrevBtn').addEventListener('click', () => {
+        if (phoneState.endOpen) {
+          phoneState.endOpen = false;
+        } else {
+          phoneState.slide = (phoneState.slide - 1 + SLIDES.length) % SLIDES.length;
+          phoneState.multiView = 'all';
+          phoneState.lightboxOpen = false;
+        }
+        renderPhoneUi();
+        sendCmd('prev');
+      });
+
+      document.getElementById('remoteNextBtn').addEventListener('click', () => {
+        if (phoneState.introOpen) {
+          phoneState.introOpen = false;
+        } else {
+          phoneState.slide = (phoneState.slide + 1) % SLIDES.length;
+          phoneState.multiView = 'all';
+          phoneState.lightboxOpen = false;
+        }
+        renderPhoneUi();
+        sendCmd('next');
+      });
+
+      introBtnEl.addEventListener('click', () => {
+        phoneState.introOpen = !phoneState.introOpen;
+        if (phoneState.introOpen) phoneState.endOpen = false;
+        renderPhoneUi();
+        sendCmd('toggleIntro');
+      });
+
+      zoomBtnEl.addEventListener('click', () => {
+        phoneState.lightboxOpen = !phoneState.lightboxOpen;
+        renderPhoneUi();
+        sendCmd('toggleLightbox');
+      });
+
+      endBtnEl.addEventListener('click', () => {
+        phoneState.endOpen = !phoneState.endOpen;
+        if (phoneState.endOpen) phoneState.introOpen = false;
+        renderPhoneUi();
+        sendCmd('toggleEnd');
+      });
+
+      renderPhoneUi();
+
+      try {
+        const es = new EventSource(`${RELAY_BASE}/${encodeURIComponent(roomId)}/sse`);
+        es.onopen = () => {
+          sendCmd('hello');
+        };
+        es.onmessage = (event) => {
+          try {
+            const wrapper = JSON.parse(event.data);
+            if (wrapper.event !== 'message' || !wrapper.message) return;
+            const data = JSON.parse(wrapper.message);
+            if (!data || data.from !== 'pc' || data.type !== 'state') return;
+            if (data.id && seenRemoteIds.has(data.id)) return;
+            if (data.id) seenRemoteIds.add(data.id);
+
+            phoneState.connected = true;
+            connPillEl.classList.add('connected');
+            connTextEl.textContent = 'PC 연결됨';
+
+            phoneState.slide = typeof data.slide === 'number' ? data.slide : phoneState.slide;
+            phoneState.multiView = data.multiView ?? 'all';
+            phoneState.introOpen = Boolean(data.introOpen);
+            phoneState.endOpen = Boolean(data.endOpen);
+            phoneState.lightboxOpen = Boolean(data.lightboxOpen);
+            renderPhoneUi();
+          } catch {
+            // Ignore malformed relay messages
+          }
+        };
+
+        // Retry handshake once after 1.6s if PC state hasn't arrived yet
+        setTimeout(() => {
+          if (!phoneState.connected) sendCmd('hello');
+        }, 1600);
+      } catch {
+        connTextEl.textContent = '연결 불가';
+      }
+    }
+
+    // Boot: Phone Remote Mode vs PC Presentation Mode
+    const remoteRoomParam = new URLSearchParams(window.location.search).get('remote');
+
+    if (remoteRoomParam) {
+      initPhoneRemote(remoteRoomParam);
+    } else {
+      // Topbar Window Controls
+      document.getElementById('btnExitFs').addEventListener('click', () => {
+        if (document.fullscreenElement) {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+      document.getElementById('btnFullscreen').addEventListener('click', toggleFullscreen);
+      document.getElementById('btnReset').addEventListener('click', () => selectSlide(0));
+
+      // Lightbox Close Handlers
+      lightboxCloseEl.addEventListener('click', closeLightbox);
+      lightboxEl.addEventListener('click', (e) => {
+        if (e.target === lightboxEl) closeLightbox();
+      });
+
+      // Intro & Ending Popup Handlers
+      introCloseBtnEl.addEventListener('click', () => setIntroOpen(false));
+      endTriggerBtnEl.addEventListener('click', () => setEndOpen(true));
+      endCloseBtnEl.addEventListener('click', () => setEndOpen(false));
+
+      // Keyboard Navigation for Presenting
+      document.addEventListener('keydown', (e) => {
+        if (introModalEl.classList.contains('open')) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            setIntroOpen(false);
+          }
+          return;
+        }
+
+        if (endModalEl.classList.contains('open')) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            setEndOpen(false);
+          }
+          return;
+        }
+
+        if (lightboxEl.classList.contains('open')) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeLightbox();
+          }
+          return;
+        }
+
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          selectSlide(activeIndex + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          selectSlide(activeIndex - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          selectSlide(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          selectSlide(SLIDES.length - 1);
+        } else if (e.key === 'f' || e.key === 'F') {
+          if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+            e.preventDefault();
+            toggleFullscreen();
+          }
+        } else if (e.key === 'r' || e.key === 'R') {
+          if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+            e.preventDefault();
+            setIntroOpen(true);
+          }
+        } else if (e.key >= '1' && e.key <= String(SLIDES.length)) {
+          if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+            e.preventDefault();
+            selectSlide(Number(e.key) - 1);
+          }
+        }
+      });
+
+      // Initial Render + QR Remote Listener
+      buildTabs();
+      renderActiveSlide();
+      initPcRemote();
+    }
   </script>
 </body>
 </html>
